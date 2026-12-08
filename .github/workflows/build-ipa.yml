@@ -1,0 +1,60 @@
+name: Build VibeGram IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'Sources/**'
+      - 'project.yml'
+      - 'Info.plist'
+      - '.github/workflows/build-ipa.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build Unsigned IPA
+        run: |
+          rm -rf build
+          mkdir -p build/Payload
+          xcodebuild \
+            -project VibeGram.xcodeproj \
+            -scheme VibeGram \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+          cp -R build/DerivedData/Build/Products/Release-iphoneos/VibeGram.app build/Payload/
+          (cd build && zip -qry VibeGram.ipa Payload)
+          ls -lh build/VibeGram.ipa
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VibeGram-ipa
+          path: build/VibeGram.ipa
+
+      - name: Publish Release IPA
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: VibeGram Swift Build #${{ github.run_number }}
+          files: build/VibeGram.ipa
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
