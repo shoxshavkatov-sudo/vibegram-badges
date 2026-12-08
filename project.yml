@@ -1,0 +1,31 @@
+name: VibeGram
+options:
+  bundleIdPrefix: cc.vibegram
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+
+packages:
+  TDLibKit:
+    url: https://github.com/Swiftgram/TDLibKit.git
+    from: "1.5.0"
+
+targets:
+  VibeGram:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cc.vibegram.app
+        INFOPLIST_FILE: Info.plist
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ENABLE_BITCODE: NO
+    dependencies:
+      - package: TDLibKit
+        product: TDLibKit
